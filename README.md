@@ -170,4 +170,4 @@ test/             testes do motor e da leitura, com respostas reais da ESPN
 
 TypeScript, Vite, SVG e CSS escritos à mão, função de borda no Vercel. Nenhuma dependência em produção: o que vai para o navegador pesa 13 kB de JavaScript e 4 kB de CSS comprimidos.
 
-Os escudos são carregados dos servidores da ESPN e pertencem aos respectivos clubes.
+Os escudos pertencem aos respectivos clubes e aparecem aqui só para identificá-los.

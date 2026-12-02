@@ -383,6 +383,12 @@ button {
   object-fit: contain;
 }
 
+/* enquanto a imagem não chega, um disco discreto guarda o lugar */
+img.escudo:not(.pronto) {
+  border-radius: 50%;
+  background: rgba(244, 247, 239, 0.12);
+}
+
 .escudo-sigla {
   display: grid;
   place-items: center;
@@ -939,12 +945,42 @@ thead th {
 
   .grade {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas:
+      'campo jogos'
+      'campo duplas'
+      'se duplas'
+      'linha linha'
+      'tabela outros';
     gap: 36px 40px;
     align-items: start;
   }
 
+  .campo-bloco {
+    grid-area: campo;
+  }
+
+  .jogos-bloco {
+    grid-area: jogos;
+  }
+
+  .duplas-bloco {
+    grid-area: duplas;
+  }
+
   .linha-bloco {
-    grid-column: 1 / -1;
+    grid-area: linha;
+  }
+
+  .se-bloco {
+    grid-area: se;
+  }
+
+  .tabela-bloco {
+    grid-area: tabela;
+  }
+
+  .outros-bloco {
+    grid-area: outros;
   }
 
   .pendente .escudo {

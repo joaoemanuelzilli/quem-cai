@@ -1,20 +1,24 @@
-import { TEAM } from '../../engine/dados.ts';
 import type { Code } from '../../engine/types.ts';
 
-/** Escudo servido pela ESPN já no tamanho pedido. Se a imagem falhar, entra a sigla. */
+/** Escudo do clube, servido pelo próprio site (web/public/escudos). */
 export function crest(code: Code, size: number): string {
-  const t = TEAM[code];
-  const px = size * 2; // telas de alta densidade
-  const src = `https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/${t.espnId}.png&h=${px}&w=${px}`;
-  return `<img class="escudo" src="${src}" width="${size}" height="${size}" alt="" loading="lazy" data-sigla="${code}" />`;
+  return `<img class="escudo" src="/escudos/${code}.png" width="${size}" height="${size}" alt="" decoding="async" data-sigla="${code}" />`;
 }
 
-/** Troca escudos quebrados por um distintivo simples com a sigla. */
+/** Marca os escudos carregados e troca os que falharem por um distintivo com a sigla. */
 export function watchCrests(root: HTMLElement): void {
+  root.addEventListener(
+    'load',
+    (ev) => {
+      const img = ev.target;
+      if (img instanceof HTMLImageElement && img.classList.contains('escudo')) img.classList.add('pronto');
+    },
+    true,
+  );
   root.addEventListener(
     'error',
     (ev) => {
-      const img = ev.target as HTMLImageElement;
+      const img = ev.target;
       if (!(img instanceof HTMLImageElement) || !img.classList.contains('escudo')) return;
       const span = document.createElement('span');
       span.className = 'escudo escudo-sigla';
