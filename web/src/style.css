@@ -518,11 +518,20 @@ img.escudo:not(.pronto) {
 }
 
 .cartoes {
-  margin-top: 12px;
-  padding-left: 12px;
-  border-left: 3px solid var(--amarelo);
+  margin-top: 14px;
   color: var(--cal-2);
   font-size: 14px;
+}
+
+/* um cartão amarelo abre o parágrafo, do mesmo desenho do vermelho ao lado dos times */
+.cartoes::before {
+  content: '';
+  float: left;
+  width: 11px;
+  height: 15px;
+  margin: 3px 9px 0 0;
+  border-radius: 2px;
+  background: var(--amarelo);
 }
 
 .cartoes b {
@@ -923,7 +932,6 @@ thead th {
   min-width: 240px;
   max-width: calc(100vw - 32px);
   padding: 10px 16px 11px;
-  border-left: 5px solid var(--amarelo);
   border-radius: 3px;
   background: var(--cal);
   color: #0b1f14;
