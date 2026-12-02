@@ -9,6 +9,7 @@ export default defineConfig({
     target: 'es2022',
   },
   server: {
-    fs: { allow: ['..'] },
+    // só o que o site importa de fora de web/: o motor e as dependências
+    fs: { allow: ['.', '../engine', '../node_modules'] },
   },
 });

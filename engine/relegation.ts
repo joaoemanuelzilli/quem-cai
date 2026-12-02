@@ -222,6 +222,9 @@ export interface Inputs {
   odds: TieOdds;
 }
 
+/** Tira o ruído de ponto flutuante das pontas: 0,9999999999 é 1. */
+const snap = (p: number) => (p > 1 - 1e-9 ? 1 : p < 1e-15 ? 0 : p);
+
 /** Acumulador comum à enumeração rápida e à força bruta. */
 export class Tally {
   pair = new Float64Array(1 << N);
@@ -241,12 +244,19 @@ export class Tally {
     if (split.tie) this.tie += weight;
   }
 
+  /** Caso sem empate na linha de corte: caem `a` e `b`, sem divisão de peso. */
+  addPair(mask: number, a: number, b: number, w: number, types: ArrayLike<number>): void {
+    this.pair[mask] += w;
+    this.relBy[a * 3 + types[a]] += w;
+    this.relBy[b * 3 + types[b]] += w;
+  }
+
   result(cardEdgeValue: number): Forecast {
     const teams: TeamForecast[] = THREATENED.map((code, t) => {
       const pResult: [number, number, number] = [this.resBy[t * 3], this.resBy[t * 3 + 1], this.resBy[t * 3 + 2]];
       const rel = [this.relBy[t * 3], this.relBy[t * 3 + 1], this.relBy[t * 3 + 2]];
-      const relIf = rel.map((r, i) => (pResult[i] > 0 ? Math.min(1, r / pResult[i]) : NaN)) as [number, number, number];
-      return { code, pRel: Math.min(1, rel[0] + rel[1] + rel[2]), pResult, relIf };
+      const relIf = rel.map((r, i) => (pResult[i] > 0 ? snap(r / pResult[i]) : NaN)) as [number, number, number];
+      return { code, pRel: snap(rel[0] + rel[1] + rel[2]), pResult, relIf };
     });
     const pairs: Forecast['pairs'] = [];
     for (let a = 0; a < N; a++)
@@ -304,16 +314,29 @@ export function enumerate(inp: Inputs, cardEdgeValue = inp.odds.above[GRE * N + 
         keys[BOT] = bot[b].key;
         types[BOT] = bot[b].type;
 
-        // as duas piores campanhas entre os outros quatro
+        // as duas piores campanhas entre os outros quatro (e a terceira, para saber se há empate no corte)
         let r1 = Infinity;
         let r2 = Infinity;
+        let r3 = Infinity;
+        let t1 = 0;
+        let t2 = 0;
         for (let t = 1; t < N; t++) {
           const k = keys[t];
           if (k < r1) {
+            r3 = r2;
             r2 = r1;
+            t2 = t1;
             r1 = k;
-          } else if (k < r2) r2 = k;
+            t1 = t;
+          } else if (k < r2) {
+            r3 = r2;
+            r2 = k;
+            t2 = t;
+          } else if (k < r3) r3 = k;
         }
+        // sem empate na linha de corte, os dois piores já são a resposta quando o Corinthians fica acima
+        const cutClear = r2 < r3;
+        const bottom = (1 << t1) | (1 << t2);
 
         for (let type = 0; type < 3; type++) {
           const seg = corSeg[type];
@@ -323,9 +346,12 @@ export function enumerate(inp: Inputs, cardEdgeValue = inp.odds.above[GRE * N + 
 
           // atalho: Corinthians acima da linha de corte em todos os placares desse grupo
           if (seg.keys[0] > r2) {
-            keys[COR] = r2 + 0.5;
-            bottomTwo(keys, odds, split);
-            tally.add(split, p * total, types);
+            if (cutClear) tally.addPair(bottom, t1, t2, p * total, types);
+            else {
+              keys[COR] = r2 + 0.5;
+              bottomTwo(keys, odds, split);
+              tally.add(split, p * total, types);
+            }
             continue;
           }
 
@@ -341,29 +367,31 @@ export function enumerate(inp: Inputs, cardEdgeValue = inp.odds.above[GRE * N + 
           const above = total - seg.cum[i2 + eq2]; // acima da linha de corte
 
           if (below > 0) {
-            keys[COR] = r1 - 1;
-            bottomTwo(keys, odds, split);
-            tally.add(split, p * below, types);
+            if (r1 < r2) tally.addPair((1 << COR) | (1 << t1), COR, t1, p * below, types);
+            else {
+              keys[COR] = r1 - 1;
+              bottomTwo(keys, odds, split);
+              tally.add(split, p * below, types);
+            }
           }
           if (atR1 > 0) {
             keys[COR] = r1;
             bottomTwo(keys, odds, split);
             tally.add(split, p * atR1, types);
           }
-          if (between > 0) {
-            keys[COR] = r1 + 0.5;
-            bottomTwo(keys, odds, split);
-            tally.add(split, p * between, types);
-          }
+          if (between > 0) tally.addPair((1 << COR) | (1 << t1), COR, t1, p * between, types);
           if (atR2 > 0) {
             keys[COR] = r2;
             bottomTwo(keys, odds, split);
             tally.add(split, p * atR2, types);
           }
           if (above > 0) {
-            keys[COR] = r2 + 0.5;
-            bottomTwo(keys, odds, split);
-            tally.add(split, p * above, types);
+            if (cutClear) tally.addPair(bottom, t1, t2, p * above, types);
+            else {
+              keys[COR] = r2 + 0.5;
+              bottomTwo(keys, odds, split);
+              tally.add(split, p * above, types);
+            }
           }
         }
       }
@@ -446,9 +474,10 @@ export function possible(matches: LiveMatch[]): Record<Code, { canFall: boolean;
     for (const i of extra) for (const j of extra) out.push({ hg: m.hg + i, ag: m.ag + j, p: 1 / (extra.length * extra.length) });
     return out;
   };
-  // 0,5 em todo desempate: se depender de cartão ou sorteio, as duas saídas contam como possíveis
-  const odds = tieOdds(0.5);
-  for (let i = 0; i < odds.above.length; i++) if (odds.above[i] !== 0.5 && odds.cards[i]) odds.above[i] = 0.5;
+  // Com Grêmio x Mirassol em andamento os cartões ainda podem mudar, então as duas saídas do
+  // desempate contam como possíveis. Depois do apito a contagem é definitiva (ou vai a sorteio)
+  const gm = byId.get(DECISIVE_OF.gm);
+  const odds = tieOdds(gm?.phase === 'fim' ? cardEdge(gm) : 0.5);
   const f = enumerate({ cor: grid(DECISIVE_OF.cor), gm: grid(DECISIVE_OF.gm), bot: grid(DECISIVE_OF.bot), int: grid(DECISIVE_OF.int), odds });
   return Object.fromEntries(f.teams.map((t) => [t.code, { canFall: t.pRel > 1e-12, canStay: t.pRel < 1 - 1e-12 }]));
 }

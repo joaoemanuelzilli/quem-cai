@@ -1,4 +1,4 @@
-import { V_END, clockLabel, toV } from '../../engine/clock.ts';
+import { V_END, V_HALFTIME, clockLabel, toV } from '../../engine/clock.ts';
 import { ALREADY_DOWN, CARDS, DECISIVE, FIXTURES, TEAM, THREATENED, shortName } from '../../engine/dados.ts';
 import { forecast, possible } from '../../engine/relegation.ts';
 import { roundAt, roundOver, roundV, signature } from '../../engine/replay.ts';
@@ -12,6 +12,8 @@ import { hora, momento, pct } from './format.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+const GRE_MIR = '401841347';
 
 const params = new URLSearchParams(location.search);
 const rehearsal = params.has('ensaio');
@@ -50,27 +52,46 @@ function flags(matches: LiveMatch[]) {
 
 let backfill = 0;
 
+/**
+ * Minutos que entram no gráfico. A chance só dá salto quando sai gol ou cartão, então basta
+ * um ponto a cada três minutos mais os dois lados de cada lance: fica idêntico a olho nu e
+ * custa menos da metade do processamento num celular.
+ */
+function wanted(live: LiveMatch[], vNow: number): number[] {
+  const set = new Set<number>([0, V_HALFTIME]);
+  for (let v = 0; v < vNow; v += 3) set.add(v);
+  for (const m of live) {
+    if (!DECISIVE.includes(m.id)) continue;
+    for (const e of m.events) {
+      if (e.kind === 'amarelo' && m.id !== GRE_MIR) continue;
+      set.add(e.v);
+      set.add(e.v - 1);
+    }
+  }
+  return [...set].filter((v) => v >= 0 && v < vNow).sort((a, b) => a - b);
+}
+
 /** Calcula aos poucos os minutos que faltam no gráfico, sem travar a tela. */
 function fillHistory(): void {
   clearTimeout(backfill);
   const live = store.live;
   if (!live) return;
-  const vNow = roundV(live);
+  const todo = wanted(live, roundV(live));
   const step = () => {
     const started = performance.now();
     let pending = false;
-    for (let v = 0; v < vNow; v++) {
+    for (const v of todo) {
       const past = roundAt(live, v);
       const hit = store.cache.get(v);
       if (hit && hit.sig === signature(past, DECISIVE)) continue;
-      if (performance.now() - started > 24) {
+      if (performance.now() - started > 20) {
         pending = true;
         break;
       }
       forecastAt(v, past);
     }
     renderChart();
-    if (pending) backfill = window.setTimeout(step, 30);
+    if (pending) backfill = window.setTimeout(step, 24);
   };
   step();
 }
@@ -82,7 +103,8 @@ function history(): Point[] {
   const out: Point[] = [];
   for (let v = 0; v <= vNow; v++) {
     const hit = store.cache.get(v);
-    if (hit) out.push({ v, p: hit.f.teams.map((t) => t.pRel) });
+    // ponto calculado com um lance que a fonte depois corrigiu não vale mais
+    if (hit && hit.sig === signature(roundAt(live, v), DECISIVE)) out.push({ v, p: hit.f.teams.map((t) => t.pRel) });
   }
   return out;
 }
@@ -96,6 +118,7 @@ function build(): void {
       (code) => `
       <div class="raia" data-time="${code}" style="--p:0">
         <div class="raia-nome">${esc(shortName(code))}</div>
+        <div class="raia-jogo" data-jogo></div>
         <div class="trilho">
           <div class="fio"></div>
           <div class="pendente">
@@ -176,10 +199,41 @@ function renderStatus(matches: LiveMatch[], replay: boolean): void {
   $('status-texto').textContent = text;
 }
 
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}` : names.join(''));
+
+/** A frase do topo: o que está em jogo e, depois do apito, quem caiu. */
+function renderContext(matches: LiveMatch[], f: Forecast): void {
+  const el = $('contexto');
+  const decided = DECISIVE.every((id) => matches.find((m) => m.id === id)!.phase === 'fim');
+  if (!decided) {
+    el.textContent = 'Última rodada do Brasileirão 2026. Remo e Chapecoense já caíram, faltam dois';
+    return;
+  }
+  const down = f.teams.filter((t) => t.pRel >= 1).map((t) => TEAM[t.code].name);
+  const draw = f.teams.filter((t) => t.pRel > 0 && t.pRel < 1).map((t) => TEAM[t.code].name);
+  el.textContent =
+    down.length === 2
+      ? `Fim da rodada. ${list(down)} caem para a Série B com Remo e Chapecoense`
+      : `Fim da rodada. ${down.length ? `${list(down)} caiu e a ` : 'A '}última vaga entre ${list(draw)} vai a sorteio na CBF`;
+}
+
+/** O jogo do time em três palavras: "x Cruzeiro" antes, "vence 2 a 1" durante, "venceu 2 a 1" depois. */
+function situation(code: Code, matches: LiveMatch[]): string {
+  const m = matches.find((x) => x.home === code || x.away === code)!;
+  const rival = shortName(m.home === code ? m.away : m.home);
+  if (m.phase === 'pre') return `x ${rival}`;
+  const mine = m.home === code ? m.hg : m.ag;
+  const theirs = m.home === code ? m.ag : m.hg;
+  const over = m.phase === 'fim';
+  const verb = mine > theirs ? (over ? 'venceu' : 'vence') : mine < theirs ? (over ? 'perdeu' : 'perde') : over ? 'empatou' : 'empata';
+  return `${verb} ${Math.max(mine, theirs)} a ${Math.min(mine, theirs)}`;
+}
+
 function renderPitch(f: Forecast, matches: LiveMatch[]): void {
   const fl = flags(matches);
   for (const t of f.teams) {
     const lane = document.querySelector<HTMLElement>(`.raia[data-time="${t.code}"]`)!;
+    lane.querySelector<HTMLElement>('[data-jogo]')!.textContent = situation(t.code, matches);
     const down = t.pRel >= 1 && !fl[t.code]?.canStay;
     const safe = t.pRel <= 0 && !fl[t.code]?.canFall;
     lane.style.setProperty('--p', String(Math.max(0, Math.min(1, t.pRel))));
@@ -232,7 +286,7 @@ function renderMatches(matches: LiveMatch[], f: Forecast): void {
     .join('');
 
   // a disputa nos cartões entre Grêmio e Mirassol
-  const gm = by.get('401841347')!;
+  const gm = by.get(GRE_MIR)!;
   const note = $('cartoes');
   const gre = { r: CARDS.GRE.reds + gm.redsHome, y: CARDS.GRE.yellows + gm.yellowsHome };
   const mir = { r: CARDS.MIR.reds + gm.redsAway, y: CARDS.MIR.yellows + gm.yellowsAway };
@@ -343,7 +397,8 @@ function render(): void {
   $('aviso').hidden = !rehearsal;
   if (rehearsal) $('aviso').textContent = 'Ensaio com placares fictícios, só para testar o painel';
 
-  renderStatus(matches, replay);
+  renderStatus(live, replay);
+  renderContext(matches, f);
   renderPitch(f, matches);
   renderMatches(matches, f);
   renderIf(f, matches);

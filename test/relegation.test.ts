@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { FIRST_LEG_GRE_MIR, FIXTURE, FIXTURES, TEAM, TEAMS, THREATENED } from '../engine/dados.ts';
 import { finalScores } from '../engine/model.ts';
-import { DROP, bottomTwo, bruteForce, cardEdge, enumerate, forecast, newSplit, outcome, tieOdds } from '../engine/relegation.ts';
+import { DROP, bottomTwo, bruteForce, cardEdge, enumerate, forecast, newSplit, outcome, possible, tieOdds } from '../engine/relegation.ts';
 import { liveTable } from '../engine/table.ts';
 import type { Forecast, LiveMatch, Phase } from '../engine/types.ts';
 
@@ -173,6 +173,35 @@ test('tudo encerrado: o resultado é certo', () => {
   f = forecast(round({ [INT]: fim(1, 1), [BOT]: fim(0, 1), [GM]: { ...fim(2, 1), yellowsAway: 2, yellowsHome: 1 }, [COR]: fim(0, 0) }));
   assert.equal(p(f, 'MIR'), 0.5);
   assert.equal(p(f, 'GRE'), 0.5);
+});
+
+test('só crava livre ou rebaixado quando é matemático', () => {
+  const fim = (hg: number, ag: number, over: Partial<LiveMatch> = {}): Partial<LiveMatch> => ({ phase: 'fim' as Phase, minute: 90, hg, ag, ...over });
+  // antes da rodada todos os cinco podem cair e todos podem ficar
+  let can = possible(round());
+  for (const code of THREATENED) assert.deepEqual(can[code], { canFall: true, canStay: true }, code);
+  // Corinthians vencendo por 3 aos 85: a chance some da tela, mas ainda não é matemático
+  can = possible(round({ [COR]: { phase: '2T', minute: 85, hg: 0, ag: 3 } }));
+  assert.equal(can.COR.canFall, true);
+  // Corinthians venceu: 47 pontos, ninguém mais alcança
+  can = possible(round({ [COR]: fim(0, 1) }));
+  assert.equal(can.COR.canFall, false);
+  // Inter empatou: para nos 42 pontos e só passa o Grêmio, então cai com qualquer combinação
+  can = possible(round({ [INT]: fim(1, 1) }));
+  assert.deepEqual(can.INT, { canFall: true, canStay: false });
+  // Botafogo empatou: fica se Inter e Grêmio não vencerem
+  can = possible(round({ [BOT]: fim(1, 1) }));
+  assert.deepEqual(can.BOT, { canFall: true, canStay: true });
+  // tudo encerrado com Grêmio 2 x 1: decidido nos cartões, sem dúvida
+  const done = { [INT]: fim(2, 2), [BOT]: fim(1, 2), [COR]: fim(1, 1) };
+  can = possible(round({ ...done, [GM]: fim(2, 1, { yellowsHome: 2, yellowsAway: 4 }) }));
+  assert.deepEqual(can.MIR, { canFall: true, canStay: false });
+  assert.deepEqual(can.GRE, { canFall: false, canStay: true });
+  assert.deepEqual(can.INT, { canFall: true, canStay: false });
+  // cartões iguais: sorteio pendente, os dois ainda podem cair
+  can = possible(round({ ...done, [GM]: fim(2, 1, { yellowsHome: 2, yellowsAway: 3 }) }));
+  assert.deepEqual(can.MIR, { canFall: true, canStay: true });
+  assert.deepEqual(can.GRE, { canFall: true, canStay: true });
 });
 
 test('vitória do Grêmio por um gol empata os dois em tudo, inclusive no confronto direto', () => {

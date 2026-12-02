@@ -14,6 +14,7 @@
   --amarelo: #f7cb15;
   --trilho: 250px;
   --zona: 112px;
+  --cabeca: 62px;
   --estreita: 'wdth' 68;
   --normal: 'wdth' 100;
 }
@@ -96,7 +97,8 @@ button {
 .contexto {
   margin-top: 8px;
   color: var(--cal-2);
-  max-width: 34em;
+  max-width: 40em;
+  text-wrap: balance;
 }
 
 .status {
@@ -222,7 +224,7 @@ button {
 
 .raia {
   position: relative;
-  height: calc(46px + var(--trilho) + var(--zona));
+  height: calc(var(--cabeca) + var(--trilho) + var(--zona));
   padding-top: 13px;
 }
 
@@ -242,10 +244,23 @@ button {
   white-space: nowrap;
 }
 
+.raia-jogo {
+  position: relative;
+  z-index: 2;
+  margin-top: 3px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.1;
+  font-variation-settings: var(--estreita);
+  font-variant-numeric: tabular-nums;
+  color: var(--cal-2);
+  white-space: nowrap;
+}
+
 .trilho {
   position: absolute;
   z-index: 2;
-  top: 46px;
+  top: var(--cabeca);
   left: 0;
   right: 0;
   height: var(--trilho);
@@ -341,7 +356,7 @@ button {
 .escala {
   position: absolute;
   z-index: 1;
-  top: 46px;
+  top: var(--cabeca);
   left: 0;
   right: 0;
   height: var(--trilho);
@@ -894,6 +909,10 @@ thead th {
     font-size: 16px;
   }
 
+  .raia-jogo {
+    font-size: 13.5px;
+  }
+
   .chance {
     font-size: 38px;
   }
@@ -903,6 +922,7 @@ thead th {
   :root {
     --trilho: 330px;
     --zona: 124px;
+    --cabeca: 70px;
   }
 
   body {
@@ -938,6 +958,10 @@ thead th {
 
   .raia-nome {
     font-size: 18px;
+  }
+
+  .raia-jogo {
+    font-size: 14.5px;
   }
 
   .titulo {

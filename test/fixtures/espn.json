@@ -1,0 +1,922 @@
+{
+ "segundoTempo": {
+  "id": "401878751",
+  "date": "2026-12-02T20:15Z",
+  "shortName": "EVE @ AVL",
+  "competitions": [
+   {
+    "status": {
+     "clock": 4560.0,
+     "displayClock": "76'",
+     "period": 2,
+     "type": {
+      "name": "STATUS_SECOND_HALF",
+      "state": "in",
+      "completed": false
+     }
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "2",
+      "team": {
+       "id": "362",
+       "abbreviation": "AVL"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "1",
+      "team": {
+       "id": "368",
+       "abbreviation": "EVE"
+      }
+     }
+    ],
+    "details": [
+     {
+      "type": {
+       "text": "Goal - Header"
+      },
+      "clock": {
+       "value": 391.0,
+       "displayValue": "7'"
+      },
+      "team": {
+       "id": "368"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "J. O'Brien"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 2277.0,
+       "displayValue": "38'"
+      },
+      "team": {
+       "id": "362"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "J. Gomes"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Goal"
+      },
+      "clock": {
+       "value": 3589.0,
+       "displayValue": "60'"
+      },
+      "team": {
+       "id": "362"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "J. Gomes"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 3747.0,
+       "displayValue": "63'"
+      },
+      "team": {
+       "id": "362"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "E. Buendía"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 4093.0,
+       "displayValue": "69'"
+      },
+      "team": {
+       "id": "368"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "J. Garner"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Goal"
+      },
+      "clock": {
+       "value": 4481.0,
+       "displayValue": "75'"
+      },
+      "team": {
+       "id": "362"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "B. Madjo"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "acrescimos": {
+  "id": "401936398",
+  "date": "2026-12-02T20:00Z",
+  "shortName": "VIL @ SES",
+  "competitions": [
+   {
+    "status": {
+     "clock": 5400.0,
+     "displayClock": "90'+3'",
+     "period": 2,
+     "type": {
+      "name": "STATUS_SECOND_HALF",
+      "state": "in",
+      "completed": false
+     }
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "1",
+      "team": {
+       "id": "6856",
+       "abbreviation": "SES"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "2",
+      "team": {
+       "id": "102",
+       "abbreviation": "VIL"
+      }
+     }
+    ],
+    "details": [
+     {
+      "type": {
+       "text": "Goal"
+      },
+      "clock": {
+       "value": 1729.0,
+       "displayValue": "29'"
+      },
+      "team": {
+       "id": "102"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "A. Pérez"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 2169.0,
+       "displayValue": "37'"
+      },
+      "team": {
+       "id": "6856"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "P. Miguélez"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 2495.0,
+       "displayValue": "42'"
+      },
+      "team": {
+       "id": "6856"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "A. Efremov"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Goal"
+      },
+      "clock": {
+       "value": 2674.0,
+       "displayValue": "45'"
+      },
+      "team": {
+       "id": "102"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "A. Pérez"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 2759.0,
+       "displayValue": "46'"
+      },
+      "team": {
+       "id": "102"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "P. Navarro"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 2813.0,
+       "displayValue": "47'"
+      },
+      "team": {
+       "id": "6856"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "J. Castañeda"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 3904.0,
+       "displayValue": "66'"
+      },
+      "team": {
+       "id": "102"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "L. Costa"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 3904.0,
+       "displayValue": "66'"
+      },
+      "team": {
+       "id": "6856"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "A. Castillo"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 4227.0,
+       "displayValue": "71'"
+      },
+      "team": {
+       "id": "102"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "A. Pérez"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 5135.0,
+       "displayValue": "86'"
+      },
+      "team": {
+       "id": "102"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "S. Mouriño"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Penalty - Scored"
+      },
+      "clock": {
+       "value": 5329.0,
+       "displayValue": "89'"
+      },
+      "team": {
+       "id": "6856"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": true,
+      "athletesInvolved": [
+       {
+        "shortName": "P. Miguélez"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "expulsao": {
+  "id": "401936416",
+  "date": "2026-12-02T20:00Z",
+  "shortName": "CEL @ ARO",
+  "competitions": [
+   {
+    "status": {
+     "clock": 5400.0,
+     "displayClock": "90'+4'",
+     "period": 2,
+     "type": {
+      "name": "STATUS_SECOND_HALF",
+      "state": "in",
+      "completed": false
+     }
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "0",
+      "team": {
+       "id": "22080",
+       "abbreviation": "ARO"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "0",
+      "team": {
+       "id": "85",
+       "abbreviation": "CEL"
+      }
+     }
+    ],
+    "details": [
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 973.0,
+       "displayValue": "17'"
+      },
+      "team": {
+       "id": "22080"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "H. García Fernández"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 2953.0,
+       "displayValue": "50'"
+      },
+      "team": {
+       "id": "85"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "A. Faye"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Red Card"
+      },
+      "clock": {
+       "value": 3770.0,
+       "displayValue": "63'"
+      },
+      "team": {
+       "id": "85"
+      },
+      "scoringPlay": false,
+      "redCard": true,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "A. Bayindir"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 4738.0,
+       "displayValue": "79'"
+      },
+      "team": {
+       "id": "22080"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "J. Rivera"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 5400.0,
+       "displayValue": "90'+2'"
+      },
+      "team": {
+       "id": "22080"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "H. Torres Fernández"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "encerrado": {
+  "id": "401841334",
+  "date": "2026-11-29T21:30Z",
+  "shortName": "GRE @ COR",
+  "competitions": [
+   {
+    "status": {
+     "clock": 5400.0,
+     "displayClock": "90'+6'",
+     "period": 2,
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "3",
+      "team": {
+       "id": "874",
+       "abbreviation": "COR"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "1",
+      "team": {
+       "id": "6273",
+       "abbreviation": "GRE"
+      }
+     }
+    ],
+    "details": [
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 472.0,
+       "displayValue": "8'"
+      },
+      "team": {
+       "id": "6273"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "M. Villasanti"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Goal"
+      },
+      "clock": {
+       "value": 503.0,
+       "displayValue": "9'"
+      },
+      "team": {
+       "id": "874"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "Y. Alberto"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 721.0,
+       "displayValue": "13'"
+      },
+      "team": {
+       "id": "6273"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "Wallace"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Goal"
+      },
+      "clock": {
+       "value": 819.0,
+       "displayValue": "14'"
+      },
+      "team": {
+       "id": "874"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "Kaio"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Own Goal"
+      },
+      "clock": {
+       "value": 1009.0,
+       "displayValue": "17'"
+      },
+      "team": {
+       "id": "874"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": true,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "F. Balbuena"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 1636.0,
+       "displayValue": "28'"
+      },
+      "team": {
+       "id": "874"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "M. Depay"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 2700.0,
+       "displayValue": "45'+1'"
+      },
+      "team": {
+       "id": "874"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "A. Carrillo"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Goal"
+      },
+      "clock": {
+       "value": 2700.0,
+       "displayValue": "45'+2'"
+      },
+      "team": {
+       "id": "6273"
+      },
+      "scoringPlay": true,
+      "redCard": false,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "F. Amuzu"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 2863.0,
+       "displayValue": "48'"
+      },
+      "team": {
+       "id": "6273"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "D. Barbosa"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Red Card"
+      },
+      "clock": {
+       "value": 3170.0,
+       "displayValue": "53'"
+      },
+      "team": {
+       "id": "6273"
+      },
+      "scoringPlay": false,
+      "redCard": true,
+      "yellowCard": false,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "Wallace"
+       }
+      ]
+     },
+     {
+      "type": {
+       "text": "Yellow Card"
+      },
+      "clock": {
+       "value": 4217.0,
+       "displayValue": "71'"
+      },
+      "team": {
+       "id": "874"
+      },
+      "scoringPlay": false,
+      "redCard": false,
+      "yellowCard": true,
+      "ownGoal": false,
+      "penaltyKick": false,
+      "athletesInvolved": [
+       {
+        "shortName": "Kaio"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "agendado": {
+  "id": "401841340",
+  "date": "2026-12-03T00:30Z",
+  "shortName": "INT @ CRU",
+  "competitions": [
+   {
+    "status": {
+     "clock": 0.0,
+     "displayClock": "0'",
+     "period": null,
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "0",
+      "team": {
+       "id": "2022",
+       "abbreviation": "CRU"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "0",
+      "team": {
+       "id": "1936",
+       "abbreviation": "INT"
+      }
+     }
+    ],
+    "details": []
+   }
+  ]
+ }
+}

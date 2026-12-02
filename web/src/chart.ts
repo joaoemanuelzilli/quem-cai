@@ -43,6 +43,7 @@ const TICKS: [number, string][] = [
   [65, "60'"],
   [80, "75'"],
   [95, "90'"],
+  [V_END, 'fim'],
 ];
 
 export function drawChart(el: HTMLElement, input: ChartInput): void {
@@ -64,7 +65,7 @@ export function drawChart(el: HTMLElement, input: ChartInput): void {
   }
   for (const [v, label] of TICKS) {
     if (small && (v === 15 || v === 80)) continue;
-    s += `<text x="${x(v)}" y="${height - 7}" class="g-eixo" text-anchor="${v === 0 ? 'start' : 'middle'}">${label}</text>`;
+    s += `<text x="${x(v)}" y="${height - 7}" class="g-eixo" text-anchor="${v === 0 ? 'start' : v === V_END ? 'end' : 'middle'}">${label}</text>`;
   }
 
   // gols dos jogos que decidem
