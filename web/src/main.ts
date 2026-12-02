@@ -3,7 +3,7 @@ import { ALREADY_DOWN, CARDS, DECISIVE, FIXTURES, TEAM, THREATENED, shortName } 
 import { forecast, possible } from '../../engine/relegation.ts';
 import { roundAt, roundOver, roundV, signature } from '../../engine/replay.ts';
 import { liveTable } from '../../engine/table.ts';
-import type { Code, Forecast, LiveMatch, Result } from '../../engine/types.ts';
+import type { Code, Forecast, LiveMatch, MatchEvent, Result } from '../../engine/types.ts';
 import { COLOR, drawChart, pointerV, type Point } from './chart.ts';
 import { crest, watchCrests } from './crest.ts';
 import { ensaio } from './ensaio.ts';
@@ -46,6 +46,14 @@ function forecastAt(v: number, matches: LiveMatch[]): Forecast {
   const f = forecast(matches);
   store.cache.set(v, { sig, f });
   return f;
+}
+
+/** Previsão já calculada para o minuto `v`, se ainda vale para os lances conhecidos. */
+function cached(v: number): Forecast | null {
+  const live = store.live;
+  const hit = store.cache.get(v);
+  if (!live || !hit) return null;
+  return hit.sig === signature(roundAt(live, v), DECISIVE) ? hit.f : null;
 }
 
 /** Só crava "livre" ou "caiu" quando é matemático, não quando a chance ficou minúscula. */
@@ -99,6 +107,7 @@ function fillHistory(): void {
       forecastAt(v, past);
     }
     renderChart();
+    renderPlays();
     if (pending) backfill = window.setTimeout(step, 24);
   };
   step();
@@ -401,6 +410,50 @@ function renderChart(): void {
   drawChart(el, { points, marks, cursor: store.viewV ?? vNow, vNow });
 }
 
+/** O que cada gol (ou expulsão) dos jogos decisivos mudou na chance de cada time. */
+function renderPlays(): void {
+  const live = store.live;
+  if (!live) return;
+  const limit = store.viewV ?? roundV(live);
+  const byV = new Map<number, { m: LiveMatch; e: MatchEvent }[]>();
+  for (const m of live) {
+    if (!DECISIVE.includes(m.id)) continue;
+    for (const e of m.events) {
+      if (e.kind === 'amarelo' || e.v > limit) continue;
+      byV.set(e.v, [...(byV.get(e.v) ?? []), { m, e }]);
+    }
+  }
+  const items = [...byV.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([v, plays]) => {
+      const then = roundAt(live, v);
+      const what = plays
+        .map(({ m, e }) => {
+          const at = then.find((x) => x.id === m.id)!;
+          const team = shortName(e.side === 'home' ? m.home : m.away);
+          const title = e.kind === 'gol' ? `Gol do ${esc(team)}${e.note === 'contra' ? ' (contra)' : ''}` : `Expulsão no ${esc(team)}`;
+          return `<p><b>${title}</b> <span>${esc(shortName(m.home))} ${at.hg} x ${at.ag} ${esc(shortName(m.away))}</span></p>`;
+        })
+        .join('');
+      // quem mais sentiu o lance: compara o minuto anterior com o do lance
+      const before = cached(v - 1);
+      const after = cached(v);
+      const moves =
+        before && after
+          ? after.teams
+              .map((t, i) => ({ code: t.code, from: before.teams[i].pRel, to: t.pRel }))
+              .filter((x) => Math.abs(x.to - x.from) >= 0.02)
+              .sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from))
+              .slice(0, 3)
+              .map((x) => `<span class="${x.to > x.from ? 'pior' : 'melhor'}">${esc(shortName(x.code))} de ${pct(x.from)} para ${pct(x.to)}</span>`)
+              .join('')
+          : '';
+      return `<li><span class="lance-min">${plays[0].e.label}</span><div>${what}${moves ? `<div class="mexeu">${moves}</div>` : ''}</div></li>`;
+    });
+  $('lances-bloco').hidden = items.length === 0;
+  paint($('lances'), items.join(''));
+}
+
 function render(): void {
   const live = store.live;
   if (!live) return;
@@ -425,6 +478,7 @@ function render(): void {
   renderPairs(f);
   renderTable(matches);
   renderChart();
+  renderPlays();
 }
 
 /* ───────────────────────── aviso de gol ───────────────────────── */

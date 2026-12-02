@@ -676,6 +676,57 @@ img.escudo:not(.pronto) {
   stroke-width: 2;
 }
 
+/* ───────── lances ───────── */
+
+.lances {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0 40px;
+}
+
+.lances li {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lance-min {
+  font-size: 19px;
+  line-height: 1.15;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 72;
+  font-variant-numeric: tabular-nums;
+  color: var(--amarelo);
+}
+
+.lances p span {
+  margin-left: 6px;
+  color: var(--cal-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mexeu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 3px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pior {
+  color: #ff9d93;
+}
+
+.melhor {
+  color: #8fe3a4;
+}
+
 /* ───────── tabelas ───────── */
 
 table {
@@ -950,6 +1001,7 @@ thead th {
       'campo duplas'
       'se duplas'
       'linha linha'
+      'lances lances'
       'tabela outros';
     gap: 36px 40px;
     align-items: start;
@@ -973,6 +1025,14 @@ thead th {
 
   .se-bloco {
     grid-area: se;
+  }
+
+  .lances-bloco {
+    grid-area: lances;
+  }
+
+  .lances {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tabela-bloco {
