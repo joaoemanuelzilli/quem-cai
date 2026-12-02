@@ -11,6 +11,7 @@
     "test": "tsx --test test/*.test.ts",
     "calibrar": "tsx scripts/calibrar.ts",
     "congelar": "tsx scripts/congelar.ts",
+    "vigia": "tsx scripts/vigia.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {

@@ -1,4 +1,4 @@
-import { ROUND_DATE } from '../../engine/dados.ts';
+import { FROZEN, ROUND_DATE } from '../../engine/dados.ts';
 import { parseScoreboard } from '../../engine/espn.ts';
 import type { LiveMatch } from '../../engine/types.ts';
 
@@ -23,6 +23,7 @@ async function get(url: string): Promise<unknown> {
  * falhar, vai direto na ESPN, que aceita chamadas do navegador.
  */
 export async function fetchRound(): Promise<LiveMatch[]> {
+  if (FROZEN) return parseScoreboard(await get('/final.json'));
   try {
     return parseScoreboard(await get('/api/live'));
   } catch {

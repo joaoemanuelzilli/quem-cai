@@ -4,6 +4,12 @@
 import type { Code, Fixture, Team } from './types.ts';
 
 export const ROUND_DATE = '20261202';
+
+/**
+ * Depois do apito final a rodada fica congelada em web/public/final.json (scripts/congelar.ts)
+ * e o site para de consultar a fonte.
+ */
+export const FROZEN = false;
 export const KICKOFF = '2026-12-03T00:30:00Z'; // 21h30 em Brasília
 
 // prettier-ignore
