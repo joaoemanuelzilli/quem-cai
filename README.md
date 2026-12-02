@@ -25,6 +25,7 @@ Calcular a chance de cada um cair antes da rodada é conta conhecida: listam-se 
 - **Chance de cair** de cada um dos cinco. Os escudos ficam pendurados num campo: quanto mais baixo o escudo, mais perto da Série B. Quando o destino de um time vira certeza matemática o painel escreve "Livre" ou "Caiu"
 - **Jogos que decidem**, com placar, minuto, autores dos gols e expulsões
 - **Minuto a minuto**: a curva de cada time ao longo da noite. Arrastar o dedo no gráfico leva o painel inteiro de volta àquele minuto
+- **O que cada gol mudou**: a lista dos lances da noite com o efeito de cada um, por exemplo "Gol do Cruzeiro: Inter de 46% para 75%"
 - **Chance de cair conforme o próprio jogo**: o que acontece com cada time se ele vencer, empatar ou perder
 - **Quem cai junto**: as duplas mais prováveis
 - **Parte de baixo da tabela** com os placares do momento
