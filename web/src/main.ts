@@ -15,6 +15,14 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 const GRE_MIR = '401841347';
 
+/** Só mexe no DOM quando o conteúdo mudou: evita piscar escudo a cada consulta ao placar. */
+const painted = new WeakMap<HTMLElement, string>();
+function paint(el: HTMLElement, html: string): void {
+  if (painted.get(el) === html) return;
+  painted.set(el, html);
+  el.innerHTML = html;
+}
+
 const params = new URLSearchParams(location.search);
 const rehearsal = params.has('ensaio');
 const source = rehearsal ? ensaio(params.get('ensaio') ?? '') : fetchRound;
@@ -280,10 +288,13 @@ function matchRow(m: LiveMatch, big: boolean): string {
 
 function renderMatches(matches: LiveMatch[], f: Forecast): void {
   const by = new Map(matches.map((m) => [m.id, m]));
-  $('jogos').innerHTML = DECISIVE.map((id) => matchRow(by.get(id)!, true)).join('');
-  $('outros').innerHTML = FIXTURES.filter((x) => !DECISIVE.includes(x.id))
-    .map((x) => matchRow(by.get(x.id)!, false))
-    .join('');
+  paint($('jogos'), DECISIVE.map((id) => matchRow(by.get(id)!, true)).join(''));
+  paint(
+    $('outros'),
+    FIXTURES.filter((x) => !DECISIVE.includes(x.id))
+      .map((x) => matchRow(by.get(x.id)!, false))
+      .join(''),
+  );
 
   // a disputa nos cartões entre Grêmio e Mirassol
   const gm = by.get(GRE_MIR)!;
@@ -293,10 +304,12 @@ function renderMatches(matches: LiveMatch[], f: Forecast): void {
   const stillOpen = f.pTiebreak > 0.0005;
   note.hidden = !stillOpen;
   if (stillOpen) {
-    note.innerHTML =
+    paint(
+      note,
       `Se o Grêmio vencer por um gol, ele e o Mirassol terminam iguais em tudo e a vaga vai para quem tiver menos cartões. ` +
-      `Vermelhos na temporada: Grêmio <b>${gre.r}</b>, Mirassol <b>${mir.r}</b>. Amarelos: Grêmio <b>${gre.y}</b>, Mirassol <b>${mir.y}</b>. ` +
-      `Se até isso empatar, a CBF sorteia. Chance de a vaga ser decidida assim: <b>${pct(f.pTiebreak)}</b>`;
+        `Vermelhos na temporada: Grêmio <b>${gre.r}</b>, Mirassol <b>${mir.r}</b>. Amarelos: Grêmio <b>${gre.y}</b>, Mirassol <b>${mir.y}</b>. ` +
+        `Se até isso empatar, a CBF sorteia. Chance de a vaga ser decidida assim: <b>${pct(f.pTiebreak)}</b>`,
+    );
   }
 }
 
@@ -312,7 +325,8 @@ function renderIf(f: Forecast, matches: LiveMatch[]): void {
   const cell = (p: number, on: boolean) =>
     `<td class="${on ? 'agora' : ''}${Number.isNaN(p) ? ' vazio' : ''}" style="--f:${Number.isNaN(p) ? 0 : p}">${Number.isNaN(p) ? '' : pct(p)}</td>`;
   const anyLive = matches.some((m) => m.phase !== 'pre');
-  $('se').innerHTML =
+  paint(
+    $('se'),
     `<table>
       <thead><tr><th></th><th>Vencendo</th><th>Empatando</th><th>Perdendo</th></tr></thead>
       <tbody>` +
@@ -324,12 +338,15 @@ function renderIf(f: Forecast, matches: LiveMatch[]): void {
       })
       .join('') +
     `</tbody></table>` +
-    (anyLive ? `<p class="nota">Com contorno, o resultado de cada um neste momento</p>` : '');
+    (anyLive ? `<p class="nota">Com contorno, o resultado de cada um neste momento</p>` : ''),
+  );
 }
 
 function renderPairs(f: Forecast): void {
   const top = f.pairs.filter((x) => x.p >= 0.005).slice(0, 5);
-  $('duplas').innerHTML = top
+  paint(
+    $('duplas'),
+    top
     .map(
       (x) => `
       <div class="dupla" style="--f:${x.p}">
@@ -337,12 +354,14 @@ function renderPairs(f: Forecast): void {
         <b>${pct(x.p)}</b>
       </div>`,
     )
-    .join('');
+    .join(''),
+  );
 }
 
 function renderTable(matches: LiveMatch[]): void {
   const rows = liveTable(matches).filter((r) => r.pos >= 12);
-  $('tabela').innerHTML =
+  paint(
+    $('tabela'),
     `<table>
       <thead><tr><th></th><th class="esq">Time</th><th title="Pontos">P</th><th title="Vitórias">V</th><th title="Saldo de gols">SG</th><th title="Gols pró">GP</th></tr></thead>
       <tbody>` +
@@ -359,7 +378,8 @@ function renderTable(matches: LiveMatch[]): void {
         </tr>`;
       })
       .join('') +
-    `</tbody></table>`;
+    `</tbody></table>`,
+  );
 }
 
 function renderChart(): void {
