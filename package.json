@@ -1,0 +1,25 @@
+{
+  "name": "quem-cai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chance de rebaixamento ao vivo na última rodada do Brasileirão 2026, recalculada a cada gol dos dez jogos simultâneos",
+  "scripts": {
+    "dev": "vite web",
+    "build": "vite build web",
+    "preview": "vite preview web",
+    "test": "tsx --test test/*.test.ts",
+    "calibrar": "tsx scripts/calibrar.ts",
+    "congelar": "tsx scripts/congelar.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

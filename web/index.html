@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Quem cai? Rebaixamento do Brasileirão 2026 ao vivo</title>
+  <meta name="description" content="A chance de cada time cair na última rodada do Brasileirão 2026, recalculada a cada gol dos jogos simultâneos" />
+  <meta name="theme-color" content="#0a3a24" />
+  <meta property="og:title" content="Quem cai?" />
+  <meta property="og:description" content="Rebaixamento do Brasileirão 2026 ao vivo: a chance de cada time cair, recalculada a cada gol" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topo">
+      <div>
+        <h1 class="marca">Quem cai?</h1>
+        <p class="contexto">Última rodada do Brasileirão 2026. Remo e Chapecoense já caíram, faltam dois</p>
+      </div>
+      <div class="status" id="status" role="status">
+        <span class="status-ponto" aria-hidden="true"></span>
+        <span id="status-texto">Carregando</span>
+      </div>
+    </header>
+
+    <div class="aviso" id="aviso" hidden></div>
+
+    <div class="volta" id="volta" hidden>
+      <span id="volta-texto"></span>
+      <button type="button" id="volta-botao">Voltar ao vivo</button>
+    </div>
+
+    <main class="grade">
+      <section class="campo-bloco" aria-labelledby="t-campo">
+        <h2 class="titulo" id="t-campo">Chance de cair</h2>
+        <div class="campo" id="campo"></div>
+      </section>
+
+      <section class="bloco jogos-bloco" aria-labelledby="t-jogos">
+        <h2 class="titulo" id="t-jogos">Jogos que decidem</h2>
+        <div class="jogos" id="jogos"></div>
+        <p class="cartoes" id="cartoes" hidden></p>
+      </section>
+
+      <section class="bloco linha-bloco" aria-labelledby="t-linha">
+        <div class="titulo-linha">
+          <h2 class="titulo" id="t-linha">Minuto a minuto</h2>
+          <span class="dica" id="linha-dica">Arraste no gráfico para rever a noite</span>
+        </div>
+        <div class="legenda" id="legenda"></div>
+        <div class="grafico" id="grafico"></div>
+      </section>
+
+      <section class="bloco se-bloco" aria-labelledby="t-se">
+        <h2 class="titulo" id="t-se">Chance de cair conforme o próprio jogo</h2>
+        <div class="se" id="se"></div>
+      </section>
+
+      <section class="bloco duplas-bloco" aria-labelledby="t-duplas">
+        <h2 class="titulo" id="t-duplas">Quem cai junto</h2>
+        <div class="duplas" id="duplas"></div>
+      </section>
+
+      <section class="bloco tabela-bloco" aria-labelledby="t-tabela">
+        <h2 class="titulo" id="t-tabela">Parte de baixo da tabela agora</h2>
+        <div class="tabela" id="tabela"></div>
+      </section>
+
+      <section class="bloco outros-bloco" aria-labelledby="t-outros">
+        <h2 class="titulo" id="t-outros">Outros jogos da rodada</h2>
+        <div class="outros" id="outros"></div>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <h2 class="titulo">Como a conta é feita</h2>
+      <p>O destino dos cinco depende de quatro jogos. A cada atualização o modelo lista todos os placares finais que ainda podem acontecer em cada um, com a chance de cada placar dada pelo tempo que falta, pela força dos times e pelas expulsões. Depois monta a classificação em cada combinação, aplica os critérios de desempate da CBF e soma em quantas delas cada time termina no Z4</p>
+      <p>Placar e lances vêm da ESPN, com alguns segundos de atraso em relação ao estádio. É uma estimativa estatística, não um resultado oficial</p>
+      <p><a href="https://github.com/joaoemanuelzilli/quem-cai">Código e metodologia no GitHub</a></p>
+    </footer>
+  </div>
+
+  <div class="gol" id="gol" aria-live="polite" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

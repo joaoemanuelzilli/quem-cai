@@ -1,0 +1,444 @@
+import { V_END, clockLabel, toV } from '../../engine/clock.ts';
+import { ALREADY_DOWN, CARDS, DECISIVE, FIXTURES, TEAM, THREATENED, shortName } from '../../engine/dados.ts';
+import { forecast, possible } from '../../engine/relegation.ts';
+import { roundAt, roundOver, roundV, signature } from '../../engine/replay.ts';
+import { liveTable } from '../../engine/table.ts';
+import type { Code, Forecast, LiveMatch, Result } from '../../engine/types.ts';
+import { COLOR, drawChart, pointerV, type Point } from './chart.ts';
+import { crest, watchCrests } from './crest.ts';
+import { ensaio } from './ensaio.ts';
+import { fetchRound } from './feed.ts';
+import { hora, momento, pct } from './format.ts';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+const params = new URLSearchParams(location.search);
+const rehearsal = params.has('ensaio');
+const source = rehearsal ? ensaio(params.get('ensaio') ?? '') : fetchRound;
+
+const store = {
+  live: null as LiveMatch[] | null,
+  /** Previsão de cada minuto virtual, com a assinatura do estado que a gerou. */
+  cache: new Map<number, { sig: string; f: Forecast }>(),
+  /** Minuto que a pessoa escolheu rever; null acompanha o ao vivo. */
+  viewV: null as number | null,
+  failures: 0,
+  flags: { sig: '', value: {} as ReturnType<typeof possible> },
+};
+
+/* ───────────────────────── previsão e histórico ───────────────────────── */
+
+function forecastAt(v: number, matches: LiveMatch[]): Forecast {
+  const sig = signature(matches, DECISIVE);
+  const hit = store.cache.get(v);
+  if (hit && hit.sig === sig) return hit.f;
+  const f = forecast(matches);
+  store.cache.set(v, { sig, f });
+  return f;
+}
+
+/** Só crava "livre" ou "caiu" quando é matemático, não quando a chance ficou minúscula. */
+function flags(matches: LiveMatch[]) {
+  const sig = DECISIVE.map((id) => {
+    const m = matches.find((x) => x.id === id)!;
+    return `${m.phase === 'fim'}.${m.hg}.${m.ag}`;
+  }).join('|');
+  if (store.flags.sig !== sig) store.flags = { sig, value: possible(matches) };
+  return store.flags.value;
+}
+
+let backfill = 0;
+
+/** Calcula aos poucos os minutos que faltam no gráfico, sem travar a tela. */
+function fillHistory(): void {
+  clearTimeout(backfill);
+  const live = store.live;
+  if (!live) return;
+  const vNow = roundV(live);
+  const step = () => {
+    const started = performance.now();
+    let pending = false;
+    for (let v = 0; v < vNow; v++) {
+      const past = roundAt(live, v);
+      const hit = store.cache.get(v);
+      if (hit && hit.sig === signature(past, DECISIVE)) continue;
+      if (performance.now() - started > 24) {
+        pending = true;
+        break;
+      }
+      forecastAt(v, past);
+    }
+    renderChart();
+    if (pending) backfill = window.setTimeout(step, 30);
+  };
+  step();
+}
+
+function history(): Point[] {
+  const live = store.live;
+  if (!live) return [];
+  const vNow = roundV(live);
+  const out: Point[] = [];
+  for (let v = 0; v <= vNow; v++) {
+    const hit = store.cache.get(v);
+    if (hit) out.push({ v, p: hit.f.teams.map((t) => t.pRel) });
+  }
+  return out;
+}
+
+/* ───────────────────────── montagem inicial ───────────────────────── */
+
+function build(): void {
+  $('campo').innerHTML =
+    `<div class="escala" aria-hidden="true"><span style="--em:0">0%</span><span style="--em:.5">50%</span></div>` +
+    THREATENED.map(
+      (code) => `
+      <div class="raia" data-time="${code}" style="--p:0">
+        <div class="raia-nome">${esc(shortName(code))}</div>
+        <div class="trilho">
+          <div class="fio"></div>
+          <div class="pendente">
+            ${crest(code, 52)}
+            <span class="chance" data-chance></span>
+          </div>
+        </div>
+      </div>`,
+    ).join('') +
+    `<div class="zona" aria-hidden="true"><span>Série B</span></div>`;
+
+  $('legenda').innerHTML = THREATENED.map(
+    (code) => `
+    <span class="legenda-item" data-time="${code}">
+      <i style="--cor:${COLOR[code]}" class="${code === 'COR' ? 'tracejado' : ''}"></i>
+      ${esc(shortName(code))} <b data-chance></b>
+    </span>`,
+  ).join('');
+
+  watchCrests(document.body);
+
+  // arrastar no gráfico leva o painel inteiro para aquele minuto
+  const chart = $('grafico');
+  let dragging = false;
+  const pick = (ev: PointerEvent) => {
+    if (!store.live) return;
+    const v = pointerV(chart, ev.clientX);
+    const vNow = roundV(store.live);
+    store.viewV = v >= vNow ? null : v;
+    render();
+  };
+  chart.addEventListener('pointerdown', (ev) => {
+    dragging = true;
+    chart.setPointerCapture(ev.pointerId);
+    pick(ev);
+  });
+  chart.addEventListener('pointermove', (ev) => dragging && pick(ev));
+  const stop = () => (dragging = false);
+  chart.addEventListener('pointerup', stop);
+  chart.addEventListener('pointercancel', stop);
+  $('volta-botao').addEventListener('click', () => {
+    store.viewV = null;
+    render();
+  });
+  new ResizeObserver(() => renderChart()).observe(chart);
+}
+
+/* ───────────────────────── desenho ───────────────────────── */
+
+function clockOf(m: LiveMatch): string {
+  return m.phase === 'pre' ? hora(m.kickoff) : clockLabel(m.phase, m.minute, m.added);
+}
+
+function renderStatus(matches: LiveMatch[], replay: boolean): void {
+  const el = $('status');
+  const decisive = matches.filter((m) => DECISIVE.includes(m.id));
+  const started = matches.some((m) => m.phase !== 'pre');
+  let text: string;
+  let mode: string;
+  if (store.failures >= 3 && !rehearsal) {
+    text = 'Sem sinal do placar, tentando de novo';
+    mode = 'erro';
+  } else if (!started) {
+    text = `Começa às ${hora(matches[0].kickoff)}`;
+    mode = 'pre';
+  } else if (roundOver(matches)) {
+    text = 'Encerrado';
+    mode = 'fim';
+  } else {
+    // o relógio mais adiantado entre os jogos que decidem
+    const lead = [...decisive].sort((a, b) => toV(b.phase, b.minute, b.added) - toV(a.phase, a.minute, a.added))[0];
+    const allBreak = decisive.every((m) => m.phase === 'int' || m.phase === 'fim');
+    text = allBreak ? 'Intervalo' : `Ao vivo ${clockLabel(lead.phase, lead.minute, lead.added)}`;
+    mode = 'vivo';
+  }
+  if (replay) mode = 'fim';
+  el.dataset.modo = mode;
+  $('status-texto').textContent = text;
+}
+
+function renderPitch(f: Forecast, matches: LiveMatch[]): void {
+  const fl = flags(matches);
+  for (const t of f.teams) {
+    const lane = document.querySelector<HTMLElement>(`.raia[data-time="${t.code}"]`)!;
+    const down = t.pRel >= 1 && !fl[t.code]?.canStay;
+    const safe = t.pRel <= 0 && !fl[t.code]?.canFall;
+    lane.style.setProperty('--p', String(Math.max(0, Math.min(1, t.pRel))));
+    lane.classList.toggle('caiu', down);
+    lane.classList.toggle('livre', safe);
+    const label = down ? 'Caiu' : safe ? 'Livre' : t.pRel <= 0 ? '<1%' : t.pRel >= 1 ? '>99%' : pct(t.pRel);
+    lane.querySelector<HTMLElement>('[data-chance]')!.textContent = label;
+    lane.setAttribute('aria-label', `${TEAM[t.code].name}: ${label}`);
+    const legend = document.querySelector<HTMLElement>(`.legenda-item[data-time="${t.code}"] [data-chance]`);
+    if (legend) legend.textContent = label;
+  }
+}
+
+function scorers(m: LiveMatch, side: 'home' | 'away'): string {
+  return m.events
+    .filter((e) => e.kind === 'gol' && e.side === side)
+    .map((e) => `${e.player ? `${esc(e.player)} ` : ''}${e.label}${e.note === 'contra' ? ' (contra)' : e.note === 'pênalti' ? ' (pênalti)' : ''}`)
+    .join(', ');
+}
+
+const reds = (n: number) => (n > 0 ? `<span class="vermelho" title="${n} expulso${n > 1 ? 's' : ''}">${n > 1 ? n : ''}</span>` : '');
+
+function matchRow(m: LiveMatch, big: boolean): string {
+  const live = m.phase === '1T' || m.phase === '2T';
+  const size = big ? 30 : 22;
+  const name = (code: Code) => esc(big ? TEAM[code].name : shortName(code));
+  const mark = (code: Code) => (THREATENED.includes(code) ? ' ameacado' : '');
+  const score =
+    m.phase === 'pre'
+      ? `<span class="placar placar-pre">${hora(m.kickoff)}</span>`
+      : `<span class="placar"><b>${m.hg}</b><i>x</i><b>${m.ag}</b></span>`;
+  const sh = big ? scorers(m, 'home') : '';
+  const sa = big ? scorers(m, 'away') : '';
+  return `
+    <article class="jogo${big ? '' : ' jogo-menor'}${live ? ' rolando' : ''}">
+      <div class="jogo-linha">
+        <span class="lado casa${mark(m.home)}">${crest(m.home, size)}<span class="nome">${name(m.home)}</span>${reds(m.redsHome)}</span>
+        ${score}
+        <span class="lado fora${mark(m.away)}">${reds(m.redsAway)}<span class="nome">${name(m.away)}</span>${crest(m.away, size)}</span>
+      </div>
+      ${m.phase === 'pre' ? '' : `<div class="jogo-meta"><span class="gols casa">${sh}</span><span class="relogio">${clockOf(m)}</span><span class="gols fora">${sa}</span></div>`}
+    </article>`;
+}
+
+function renderMatches(matches: LiveMatch[], f: Forecast): void {
+  const by = new Map(matches.map((m) => [m.id, m]));
+  $('jogos').innerHTML = DECISIVE.map((id) => matchRow(by.get(id)!, true)).join('');
+  $('outros').innerHTML = FIXTURES.filter((x) => !DECISIVE.includes(x.id))
+    .map((x) => matchRow(by.get(x.id)!, false))
+    .join('');
+
+  // a disputa nos cartões entre Grêmio e Mirassol
+  const gm = by.get('401841347')!;
+  const note = $('cartoes');
+  const gre = { r: CARDS.GRE.reds + gm.redsHome, y: CARDS.GRE.yellows + gm.yellowsHome };
+  const mir = { r: CARDS.MIR.reds + gm.redsAway, y: CARDS.MIR.yellows + gm.yellowsAway };
+  const stillOpen = f.pTiebreak > 0.0005;
+  note.hidden = !stillOpen;
+  if (stillOpen) {
+    note.innerHTML =
+      `Se o Grêmio vencer por um gol, ele e o Mirassol terminam iguais em tudo e a vaga vai para quem tiver menos cartões. ` +
+      `Vermelhos na temporada: Grêmio <b>${gre.r}</b>, Mirassol <b>${mir.r}</b>. Amarelos: Grêmio <b>${gre.y}</b>, Mirassol <b>${mir.y}</b>. ` +
+      `Se até isso empatar, a CBF sorteia. Chance de a vaga ser decidida assim: <b>${pct(f.pTiebreak)}</b>`;
+  }
+}
+
+function currentResult(code: Code, matches: LiveMatch[]): Result | null {
+  const m = matches.find((x) => x.home === code || x.away === code)!;
+  if (m.phase === 'pre') return null;
+  const mine = m.home === code ? m.hg : m.ag;
+  const theirs = m.home === code ? m.ag : m.hg;
+  return mine > theirs ? 2 : mine === theirs ? 1 : 0;
+}
+
+function renderIf(f: Forecast, matches: LiveMatch[]): void {
+  const cell = (p: number, on: boolean) =>
+    `<td class="${on ? 'agora' : ''}${Number.isNaN(p) ? ' vazio' : ''}" style="--f:${Number.isNaN(p) ? 0 : p}">${Number.isNaN(p) ? '' : pct(p)}</td>`;
+  const anyLive = matches.some((m) => m.phase !== 'pre');
+  $('se').innerHTML =
+    `<table>
+      <thead><tr><th></th><th>Vencendo</th><th>Empatando</th><th>Perdendo</th></tr></thead>
+      <tbody>` +
+    [...f.teams]
+      .reverse()
+      .map((t) => {
+        const now = currentResult(t.code, matches);
+        return `<tr><th scope="row">${crest(t.code, 22)}<span>${esc(shortName(t.code))}</span></th>${cell(t.relIf[2], now === 2)}${cell(t.relIf[1], now === 1)}${cell(t.relIf[0], now === 0)}</tr>`;
+      })
+      .join('') +
+    `</tbody></table>` +
+    (anyLive ? `<p class="nota">Com contorno, o resultado de cada um neste momento</p>` : '');
+}
+
+function renderPairs(f: Forecast): void {
+  const top = f.pairs.filter((x) => x.p >= 0.005).slice(0, 5);
+  $('duplas').innerHTML = top
+    .map(
+      (x) => `
+      <div class="dupla" style="--f:${x.p}">
+        <span class="dupla-times">${crest(x.a, 24)}${crest(x.b, 24)}<span>${esc(shortName(x.a))} e ${esc(shortName(x.b))}</span></span>
+        <b>${pct(x.p)}</b>
+      </div>`,
+    )
+    .join('');
+}
+
+function renderTable(matches: LiveMatch[]): void {
+  const rows = liveTable(matches).filter((r) => r.pos >= 12);
+  $('tabela').innerHTML =
+    `<table>
+      <thead><tr><th></th><th class="esq">Time</th><th title="Pontos">P</th><th title="Vitórias">V</th><th title="Saldo de gols">SG</th><th title="Gols pró">GP</th></tr></thead>
+      <tbody>` +
+    rows
+      .map((r) => {
+        const move = r.was - r.pos;
+        const arrow = move > 0 ? `<i class="sobe" title="Subiu ${move}">▲</i>` : move < 0 ? `<i class="desce" title="Caiu ${-move}">▼</i>` : '';
+        const z4 = r.pos >= 17;
+        const gone = ALREADY_DOWN.includes(r.code);
+        return `<tr class="${z4 ? 'z4' : ''}${gone ? ' fora-da-briga' : ''}${r.pos === 17 ? ' corte' : ''}">
+          <td class="pos">${r.pos}</td>
+          <td class="esq time">${crest(r.code, 20)}<span>${esc(TEAM[r.code].name)}</span>${arrow}</td>
+          <td><b>${r.pts}</b></td><td>${r.w}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td>${r.gf}</td>
+        </tr>`;
+      })
+      .join('') +
+    `</tbody></table>`;
+}
+
+function renderChart(): void {
+  const live = store.live;
+  if (!live) return;
+  const vNow = roundV(live);
+  const points = history();
+  const marks = live
+    .filter((m) => DECISIVE.includes(m.id))
+    .flatMap((m) => m.events.filter((e) => e.kind === 'gol' && e.v <= vNow).map((e) => ({ v: e.v })));
+  const el = $('grafico');
+  el.classList.toggle('vazio', vNow === 0);
+  if (vNow === 0) {
+    el.innerHTML = `<p class="grafico-vazio">O gráfico começa junto com os jogos</p>`;
+    $('linha-dica').hidden = true;
+    return;
+  }
+  $('linha-dica').hidden = false;
+  drawChart(el, { points, marks, cursor: store.viewV ?? vNow, vNow });
+}
+
+function render(): void {
+  const live = store.live;
+  if (!live) return;
+  const vNow = roundV(live);
+  if (store.viewV !== null && store.viewV >= vNow) store.viewV = null;
+  const replay = store.viewV !== null;
+  const v = store.viewV ?? vNow;
+  const matches = replay ? roundAt(live, v) : live;
+  const f = forecastAt(v, matches);
+
+  $('app').classList.remove('carregando');
+  $('volta').hidden = !replay;
+  if (replay) $('volta-texto').textContent = `Você está vendo ${momento(v)}`;
+  $('aviso').hidden = !rehearsal;
+  if (rehearsal) $('aviso').textContent = 'Ensaio com placares fictícios, só para testar o painel';
+
+  renderStatus(matches, replay);
+  renderPitch(f, matches);
+  renderMatches(matches, f);
+  renderIf(f, matches);
+  renderPairs(f);
+  renderTable(matches);
+  renderChart();
+}
+
+/* ───────────────────────── aviso de gol ───────────────────────── */
+
+const toasts: string[] = [];
+let toasting = false;
+
+function announce(prev: LiveMatch[], next: LiveMatch[]): void {
+  for (const m of next) {
+    const old = prev.find((x) => x.id === m.id);
+    if (!old || old.phase === 'pre') {
+      if (!old || m.hg + m.ag === 0) continue;
+    }
+    const before = old ? old.hg + old.ag : 0;
+    const now = m.hg + m.ag;
+    if (now === before) continue;
+    const line = `${esc(shortName(m.home))} ${m.hg} x ${m.ag} ${esc(shortName(m.away))}`;
+    if (now < before) {
+      toasts.push(`<small>Gol anulado</small><b>${line}</b>`);
+    } else {
+      const scorer = m.hg > (old?.hg ?? 0) ? m.home : m.away;
+      toasts.push(`<small>Gol do ${esc(TEAM[scorer].name)}</small><b>${line}</b>`);
+    }
+  }
+  if (!toasting) nextToast();
+}
+
+function nextToast(): void {
+  const el = $('gol');
+  const html = toasts.shift();
+  if (!html) {
+    toasting = false;
+    el.hidden = true;
+    return;
+  }
+  toasting = true;
+  el.innerHTML = html;
+  el.hidden = false;
+  el.classList.remove('entra');
+  void el.offsetWidth;
+  el.classList.add('entra');
+  setTimeout(nextToast, 5200);
+}
+
+/* ───────────────────────── ciclo de atualização ───────────────────────── */
+
+function nextDelay(): number {
+  if (rehearsal) return 1100;
+  const live = store.live;
+  if (!live) return 5000;
+  if (roundOver(live)) return 120_000;
+  if (live.some((m) => m.phase !== 'pre')) return 8000;
+  const untilKickoff = new Date(live[0].kickoff).getTime() - Date.now();
+  return untilKickoff < 10 * 60_000 ? 10_000 : 45_000;
+}
+
+async function tick(): Promise<void> {
+  try {
+    const next = await source();
+    const prev = store.live;
+    // resposta que volta no tempo (cache velho ou falha da fonte) é ignorada
+    const stale = prev && !rehearsal && roundV(next) < roundV(prev) - 3;
+    if (!stale) {
+      store.live = next;
+      store.failures = 0;
+      if (prev && store.viewV === null) announce(prev, next);
+      render();
+      fillHistory();
+    }
+  } catch {
+    store.failures++;
+    if (store.live) renderStatus(store.live, store.viewV !== null);
+    else if (store.failures >= 2) $('status-texto').textContent = 'Sem sinal do placar, tentando de novo';
+  }
+  setTimeout(tick, document.hidden ? Math.max(nextDelay(), 20_000) : nextDelay());
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && store.live && !roundOver(store.live)) void source().then((next) => {
+    if (store.live && roundV(next) >= roundV(store.live) - 3) {
+      store.live = next;
+      render();
+      fillHistory();
+    }
+  }).catch(() => {});
+});
+
+build();
+void tick();
+
+// usado nos testes de navegador e na hora de congelar o resultado
+(window as unknown as { __quemCai: unknown }).__quemCai = { store, V_END };
